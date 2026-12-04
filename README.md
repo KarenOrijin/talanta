@@ -1,207 +1,95 @@
-# 🌿 Talanta — Climate Finance Intelligence Platform
+# Talanta
 
-[![Deploy](https://github.com/KarenOrijin/talanta/actions/workflows/deploy.yml/badge.svg)](https://github.com/KarenOrijin/talanta/actions/workflows/deploy.yml)
+Climate finance intelligence for African markets.
 
-Talanta is a high-end MVP platform for tracking, verifying, and reporting on climate finance flows across Africa. It provides governments, donors, NGOs, and private investors with a unified intelligence layer over climate finance data — covering $4.82B in commitments across 147 active projects in 34 countries.
+[![CI](https://github.com/KarenOrijin/talanta/actions/workflows/deploy.yml/badge.svg)](https://github.com/KarenOrijin/talanta/actions/workflows/deploy.yml)
+[Live demo](https://talanta-lovat.vercel.app) · [API docs (local)](http://localhost:8000/docs)
 
----
+Talanta is a full-stack MVP: a role-based dashboard so governments, donors, NGOs, and investors can inspect climate-finance commitments, disbursements, MRV status, risk, and IATI-style reporting in one place.
 
-## ✨ Features
+This is a **working product shape**, not a production ledger. Portfolio KPIs in the UI are modelled at African climate-finance scale; the API serves a curated seed dataset (10 detailed projects, plus overview / flow / verification records). That is intentional — the point of the repo is architecture, UX, and a tested API, not scraped live IATI.
 
-| Module | Description |
-|---|---|
-| **Overview** | Real-time KPI dashboard — committed capital, disbursements, CO₂ avoided, beneficiaries |
-| **Finance Flows** | Donor portfolio breakdowns, instrument mix (grants/loans/guarantees), disbursement timeline |
-| **Projects** | 147 projects filterable by sector, status, donor, and country with live progress bars |
-| **Verification & MRV** | Satellite + AI greenwashing detection, carbon credit verification, on-chain audit trail |
-| **Risk Monitor** | Physical, transition & execution risk flags with portfolio VaR |
-| **Impact Tracker** | Verified outcomes vs. NDC targets — CO₂, clean capacity, beneficiaries, forest, gender |
-| **Reports & IATI** | One-click publishing to IATI Registry, GCF Performance Framework, OECD-DAC CRS |
-| **Compliance** | Donor reporting compliance meters with automated reminder workflow |
-| **Funding Access** | Matched funding opportunities + blended finance capital stack builder |
+Built at [Orijin](https://orijin.io).
 
-**Role switcher** — view the platform as Government, Donor/DFI, NGO/Implementer, or Private Investor.
+## What you can do in the demo
 
----
+| View | What it shows |
+| --- | --- |
+| Overview | Committed vs disbursed capital, CO₂, beneficiaries, activity feed |
+| Finance flows | Donor mix, instruments (grant / loan / guarantee), disbursement timeline |
+| Projects | Filterable project list with sector, status, and progress |
+| Verification | MRV-style records (designed for satellite + model-assisted checks) |
+| Risk | Physical, transition, and execution flags |
+| Impact | Outcomes vs NDC-style targets |
+| Reporting | IATI / GCF / OECD-DAC shaped export surfaces |
+| Compliance | Donor reporting completeness |
+| Funding access | Matched facilities and a blended-finance stack sketch |
 
-## 🏗 Architecture
+Switch role in the sidebar: Government, Donor/DFI, NGO/Implementer, Private Investor.
+
+## Stack
+
+- **Frontend:** React 18, Vite 5, CSS custom properties (no UI kit)
+- **Backend:** FastAPI, Uvicorn, Python 3.11, in-memory seed data
+- **CI:** GitHub Actions — `vite build` + `pytest` on every push to `main`
+- **Host:** Vercel (`frontend/`)
+
+## Layout
 
 ```
-talanta/
-├── frontend/                  # React 18 + Vite
-│   ├── src/
-│   │   ├── App.jsx            # Root — state, routing, panel switching
-│   │   ├── data.js            # All data constants (shared across components)
-│   │   ├── index.css          # Full design system (CSS variables, components)
-│   │   ├── components/
-│   │   │   ├── Sidebar.jsx    # Dark sidebar with nav + role switcher
-│   │   │   ├── Topbar.jsx     # Title, search, IATI status, avatar
-│   │   │   ├── BottomBar.jsx  # Live data status bar
-│   │   │   └── panels/        # One file per dashboard panel (9 total)
-│   │   │       ├── Overview.jsx
-│   │   │       ├── FinanceFlows.jsx
-│   │   │       ├── Projects.jsx
-│   │   │       ├── Verification.jsx
-│   │   │       ├── RiskMonitor.jsx
-│   │   │       ├── ImpactTracker.jsx
-│   │   │       ├── Reporting.jsx
-│   │   │       ├── Compliance.jsx
-│   │   │       └── FundingAccess.jsx
-│   ├── package.json
-│   └── vite.config.js         # Proxies /api → localhost:8000 in dev
-│
-├── backend/                   # FastAPI (Python 3.11)
-│   ├── main.py                # App entry — CORS, router registration
-│   ├── data/
-│   │   └── seed_data.py       # All data (mirrors frontend/src/data.js)
-│   ├── routers/               # One router per domain
-│   │   ├── overview.py        # GET /api/overview/{kpis,feed,sectors,countries}
-│   │   ├── projects.py        # GET /api/projects?filter=
-│   │   ├── flows.py           # GET /api/flows/{donors,disbursements}
-│   │   ├── verification.py    # GET /api/verification/list
-│   │   ├── risk.py            # GET /api/risk/flags
-│   │   ├── impact.py          # GET /api/impact/{ndc,sectors}
-│   │   ├── compliance.py      # GET /api/compliance/donors
-│   │   └── access.py          # GET /api/access/opportunities
-│   ├── tests/
-│   │   └── test_api.py        # 18 pytest assertions across all endpoints
-│   ├── requirements.txt
-│   └── Procfile               # Railway/Render deploy command
-│
-└── .github/
-    └── workflows/
-        └── deploy.yml         # CI: build frontend + run backend tests on push
+frontend/     React app (panels, design system, role switcher)
+backend/      FastAPI app
+  main.py     CORS, routers, health
+  data/       Seed dataset
+  routers/    One module per domain (overview, projects, flows, …)
+  tests/      18 API tests — every endpoint
 ```
 
-**Stack:**
-- **Frontend:** React 18, Vite 5, plain CSS (no framework)
-- **Backend:** FastAPI 0.115, Uvicorn, Python 3.11
-- **CI/CD:** GitHub Actions → Vercel (frontend) + Railway (backend)
+Other folders in this repo (`pefa-cathedral/`, `outreach/`, `coach-leads/`) are separate side projects. They are not part of the Talanta product.
 
----
+## Local development
 
-## 🚀 Local Development
-
-### Prerequisites
-- Node.js 18+
-- Python 3.11+
-
-### Frontend
+Needs Node 18+ and Python 3.11+.
 
 ```bash
+# API  — http://localhost:8000  (Swagger at /docs)
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --reload
+
+# UI   — http://localhost:5173  (Vite proxies /api → :8000)
 cd frontend
 npm install
 npm run dev
-# → http://localhost:5173
+
+# tests
+cd backend && pytest tests/ -v
 ```
 
-### Backend
+## API
 
-```bash
-cd backend
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn main:app --reload
-# → http://localhost:8000
-# → Swagger docs: http://localhost:8000/docs
-```
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/health` | Liveness |
+| GET | `/api/overview/kpis` | Portfolio KPIs |
+| GET | `/api/overview/feed` | Activity feed |
+| GET | `/api/overview/sectors` | Finance by sector |
+| GET | `/api/overview/countries` | Geographic mix |
+| GET | `/api/projects` | Seed projects (`?filter=` by sector or title) |
+| GET | `/api/flows/donors` | Donor portfolio |
+| GET | `/api/flows/disbursements` | Disbursement timeline |
+| GET | `/api/verification/list` | MRV records |
+| GET | `/api/risk/flags` | Risk flags |
+| GET | `/api/impact/ndc` | NDC-style targets |
+| GET | `/api/impact/sectors` | Impact by sector |
+| GET | `/api/compliance/donors` | Reporting completeness |
+| GET | `/api/access/opportunities` | Funding matches |
 
-> The Vite dev server proxies all `/api/*` requests to `localhost:8000` automatically — no CORS issues in development.
+## Design
 
-### Run Backend Tests
+Tokens live in `frontend/src/index.css`. Primary: `--green #1D9E75`, ink `--ink #0E1B14`, surface `--surface #F7FAF8`.
 
-```bash
-cd backend
-pytest tests/ -v
-```
+## License
 
-All 18 tests should pass, covering every API endpoint.
-
----
-
-## ☁️ Deploy to Production
-
-### Frontend → Vercel
-
-1. Go to [vercel.com/new](https://vercel.com/new)
-2. Import the `talanta` GitHub repo
-3. Set **Root Directory** to `frontend`
-4. Vercel auto-detects Vite — click **Deploy**
-5. Live URL: `https://talanta.vercel.app`
-
-### Backend → Railway
-
-1. Go to [railway.app/new](https://railway.app/new)
-2. Deploy from GitHub repo → select `talanta`
-3. Set **Root Directory** to `backend`
-4. Railway reads `Procfile` automatically — click **Deploy**
-5. Copy the generated URL and set it as `VITE_API_URL` in your Vercel environment variables
-
-### Environment Variables
-
-| Variable | Where | Value |
-|---|---|---|
-| `VITE_API_URL` | Vercel | Your Railway backend URL, e.g. `https://talanta-api.up.railway.app` |
-
----
-
-## 🔌 API Reference
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/` | Health check + product name |
-| GET | `/health` | `{"status": "healthy"}` |
-| GET | `/api/overview/kpis` | Top-level KPIs (committed, disbursed, CO₂, etc.) |
-| GET | `/api/overview/feed` | Live activity feed (5 events) |
-| GET | `/api/overview/sectors` | Finance by sector (7 sectors) |
-| GET | `/api/overview/countries` | Geographic reach (8 countries) |
-| GET | `/api/projects` | All 10 projects (seed data) |
-| GET | `/api/projects?filter=Renewable Energy` | Filtered projects by sector or title |
-| GET | `/api/flows/donors` | Donor portfolio breakdown (7 donors) |
-| GET | `/api/flows/disbursements` | Disbursement timeline (6 events) |
-| GET | `/api/verification/list` | MRV verification results (4 records) |
-| GET | `/api/risk/flags` | Active risk flags (5 flags, 3 HIGH) |
-| GET | `/api/impact/ndc` | NDC target progress (5 targets) |
-| GET | `/api/impact/sectors` | CO₂ impact by sector (5 sectors) |
-| GET | `/api/compliance/donors` | IATI compliance by donor (8 donors) |
-| GET | `/api/access/opportunities` | Matched funding opportunities (5 funds) |
-
-Full interactive docs available at `/docs` (Swagger UI) and `/redoc`.
-
----
-
-## 🧪 CI / CD
-
-Every push to `main` triggers two parallel GitHub Actions jobs:
-
-```
-push → main
-  ├── build-frontend   (Node 20)
-  │     npm install → vite build → upload dist artifact
-  └── test-backend     (Python 3.11)
-        pip install → pytest tests/ -v (18 tests)
-```
-
-Both jobs must pass before a deployment is considered healthy.
-
----
-
-## 📐 Design System
-
-The entire UI is built on a single CSS file (`frontend/src/index.css`) with CSS custom properties. No Tailwind, no CSS-in-JS — just variables and semantic class names.
-
-| Token | Value | Usage |
-|---|---|---|
-| `--green` | `#1D9E75` | Primary brand, active states |
-| `--amber` | `#EF9F27` | Warnings, pending states |
-| `--red` | `#E24B4A` | Danger, high risk |
-| `--blue` | `#378ADD` | Information, loans |
-| `--ink` | `#0E1B14` | Primary text, sidebar bg |
-| `--surface` | `#F7FAF8` | Page background |
-
----
-
-## 📄 License
-
-MIT © 2025 Orijin. Built with ❤️ for Africa's climate finance ecosystem.
+MIT © Orijin
