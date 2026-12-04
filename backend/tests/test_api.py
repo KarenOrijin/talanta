@@ -26,7 +26,7 @@ def test_overview_kpis():
     data = r.json()
     assert "total_committed" in data
     assert "active_projects" in data
-    assert data["active_projects"] == 147
+    assert data["active_projects"] == 10
 
 
 def test_overview_feed():

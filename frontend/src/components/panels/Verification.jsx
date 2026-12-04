@@ -1,37 +1,38 @@
 import React from 'react';
 import { VERIFS } from '../../data.js';
+import { useApi } from '../../api';
 
 const ICON_MAP = { 'badge-green': '✓', 'badge-blue': '🤖', 'badge-amber': '⏳', 'badge-red': '⚠' };
 const BG_MAP   = { 'badge-green': 'var(--green-light)', 'badge-blue': 'var(--blue-light)', 'badge-amber': 'var(--amber-light)', 'badge-red': 'var(--red-light)' };
 
 export default function Verification() {
+  const { data: verifs } = useApi('/api/verification/list', VERIFS);
+  const flagged = verifs.filter(v => v.badge === 'badge-red' || v.type === 'Flagged').length;
+  const scores = verifs.map(v => parseFloat(v.score)).filter(n => !Number.isNaN(n));
+  const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+
   return (
     <div>
       <div className="page-header">
         <h1>Verification & MRV</h1>
-        <p>Automated greenwashing detection, carbon credit verification, and impact claim validation</p>
+        <p>Seed claim-review records — no LLM, no satellite feed, and no on-chain audit trail in this repo</p>
       </div>
 
       <div className="kpi-row">
         <div className="kpi">
-          <div className="kpi-label">Claims verified</div>
-          <div className="kpi-val">234</div>
-          <div className="kpi-sub up">this quarter</div>
+          <div className="kpi-label">Seed records</div>
+          <div className="kpi-val">{verifs.length}</div>
+          <div className="kpi-sub">from seed_data.py</div>
         </div>
         <div className="kpi">
-          <div className="kpi-label">Avg. verification score</div>
-          <div className="kpi-val">81%</div>
-          <div className="kpi-sub">vs. 74% last yr</div>
+          <div className="kpi-label">Avg. score in seed</div>
+          <div className="kpi-val">{avg}%</div>
+          <div className="kpi-sub">illustrative</div>
         </div>
         <div className="kpi warn">
-          <div className="kpi-label">Flagged claims</div>
-          <div className="kpi-val">17</div>
+          <div className="kpi-label">Flagged in seed</div>
+          <div className="kpi-val">{flagged}</div>
           <div className="kpi-sub warn">⚠ review needed</div>
-        </div>
-        <div className="kpi">
-          <div className="kpi-label">CO₂ verified</div>
-          <div className="kpi-val">14.2Mt</div>
-          <div className="kpi-sub">satellite + ground</div>
         </div>
       </div>
 
@@ -39,9 +40,9 @@ export default function Verification() {
         <div className="card">
           <div className="card-hd">
             <h3>Recent verifications</h3>
-            <span className="card-action">Run new check</span>
+            <span className="card-action">Seed list</span>
           </div>
-          {VERIFS.map((v, i) => (
+          {verifs.map((v, i) => (
             <div key={i} className="verify-row">
               <div className="verify-icon" style={{ background: BG_MAP[v.badge] }}>{ICON_MAP[v.badge]}</div>
               <div style={{ flex: 1 }}>
@@ -55,12 +56,12 @@ export default function Verification() {
         </div>
 
         <div className="card">
-          <div className="card-hd"><h3>MRV methodology</h3></div>
+          <div className="card-hd"><h3>Product direction (not built yet)</h3></div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {[
-              { icon: '🛰', title: 'Satellite monitoring', body: 'Sentinel-2 & Landsat imagery cross-referenced against project polygons every 16 days. Deforestation and land-use change auto-detected.' },
-              { icon: '🤖', title: 'AI anomaly detection', body: 'ML model trained on 12,000+ historical climate finance reports. Flags statistical outliers, inconsistent reporting, and missing data.' },
-              { icon: '⛓', title: 'On-chain audit trail', body: 'Every disbursement, report submission and verification logged immutably. Shareable with donors, auditors, and regulators.' },
+              { icon: '🛰', title: 'Satellite monitoring', body: 'Intended direction: imagery checks against project polygons. This repo does not call Sentinel, Landsat, or any imagery API.' },
+              { icon: '🤖', title: 'Model-assisted review', body: 'Intended direction: model-assisted claim review. There is no OpenAI, Anthropic, LangChain, or local model call here.' },
+              { icon: '📁', title: 'Seed records, not a database', body: 'These rows are Python lists in backend/data/seed_data.py (mirrored in frontend/src/data.js). That is not a SQL database.' },
             ].map(m => (
               <div key={m.title} style={{ background: 'var(--surface)', borderRadius: 10, padding: '12px 14px' }}>
                 <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--ink)', marginBottom: 4 }}>{m.icon} {m.title}</div>

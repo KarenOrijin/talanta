@@ -2,10 +2,10 @@ import React from 'react';
 import { GOV_ACTIONS, ROLE_LABELS } from '../../data.js';
 
 const STANDARDS = [
-  { icon: '📋', title: 'IATI Standard',           desc: 'Auto-publish XML to IATI Registry',         badge: 'badge-green', label: 'Live',     bg: 'var(--blue-light)' },
-  { icon: '🌱', title: 'GCF Performance Framework', desc: 'Mapped to GCF result areas',               badge: 'badge-green', label: 'Live',     bg: 'var(--green-light)' },
-  { icon: '📊', title: 'OECD-DAC CRS',             desc: 'Rio markers + climate tagging',             badge: 'badge-amber', label: 'Beta',     bg: 'var(--amber-light)' },
-  { icon: '📰', title: 'CSRD / ISSB',              desc: 'ESG disclosure for EU companies',           badge: 'badge-amber', label: 'Q3 2025',  bg: 'var(--blue-light)' },
+  { icon: '📋', title: 'IATI Standard',           desc: 'Intended XML export shape for IATI',         badge: 'badge-amber', label: 'Designed', bg: 'var(--blue-light)' },
+  { icon: '🌱', title: 'GCF Performance Framework', desc: 'Mapped result-area fields — not a live GCF API', badge: 'badge-amber', label: 'Designed', bg: 'var(--green-light)' },
+  { icon: '📊', title: 'OECD-DAC CRS',             desc: 'Rio markers + climate tagging sketch',       badge: 'badge-amber', label: 'Designed', bg: 'var(--amber-light)' },
+  { icon: '📰', title: 'CSRD / ISSB',              desc: 'ESG disclosure surface for EU buyers',       badge: 'badge-amber', label: 'Designed', bg: 'var(--blue-light)' },
 ];
 
 export default function Reporting({ role }) {
@@ -13,24 +13,24 @@ export default function Reporting({ role }) {
     <div>
       <div className="page-header">
         <h1>Reports & IATI Publishing</h1>
-        <p>Submit, approve, and publish climate finance reports — auto-formatted for IATI, GCF, and OECD-DAC standards</p>
+        <p>Intended export shape for IATI, GCF, and OECD-DAC — not live integrations</p>
       </div>
 
       <div className="kpi-row">
         <div className="kpi">
-          <div className="kpi-label">Reports submitted</div>
-          <div className="kpi-val">634</div>
-          <div className="kpi-sub">last 12 months</div>
+          <div className="kpi-label">Export surfaces</div>
+          <div className="kpi-val">4</div>
+          <div className="kpi-sub">designed, not connected</div>
         </div>
         <div className="kpi warn">
-          <div className="kpi-label">Pending review</div>
-          <div className="kpi-val">48</div>
-          <div className="kpi-sub warn">⚠ overdue &gt; 30 days</div>
+          <div className="kpi-label">Third-party APIs</div>
+          <div className="kpi-val">0</div>
+          <div className="kpi-sub warn">no IATI Registry push</div>
         </div>
         <div className="kpi">
-          <div className="kpi-label">IATI published</div>
-          <div className="kpi-val">612</div>
-          <div className="kpi-sub">96.5% sync rate</div>
+          <div className="kpi-label">Seed actions</div>
+          <div className="kpi-val">{GOV_ACTIONS.length}</div>
+          <div className="kpi-sub">demo queue</div>
         </div>
       </div>
 

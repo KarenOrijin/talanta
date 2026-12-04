@@ -1,5 +1,6 @@
 import React from 'react';
 import { NDC_TARGETS, IMPACT_SECTORS } from '../../data.js';
+import { useApi } from '../../api';
 
 const IMPACT_CARDS = [
   { icon: '🌱', val: '18.4Mt', lbl: 'CO₂ avoided' },
@@ -11,11 +12,14 @@ const IMPACT_CARDS = [
 ];
 
 export default function ImpactTracker() {
+  const { data: targets } = useApi('/api/impact/ndc', NDC_TARGETS);
+  const { data: sectors } = useApi('/api/impact/sectors', IMPACT_SECTORS);
+
   return (
     <div>
       <div className="page-header">
         <h1>Impact Tracker</h1>
-        <p>Verified outcomes against NDC targets — disaggregated by sector, country, and beneficiary type</p>
+        <p>Illustrative outcomes vs NDC-style targets — not a UNFCCC submission</p>
       </div>
 
       <div className="impact-grid">
@@ -31,10 +35,10 @@ export default function ImpactTracker() {
       <div className="g2">
         <div className="card">
           <div className="card-hd">
-            <h3>NDC target progress</h3>
-            <span className="card-hd-sub">national contributions</span>
+            <h3>NDC-style target progress</h3>
+            <span className="card-hd-sub">seed, not UNFCCC</span>
           </div>
-          {NDC_TARGETS.map(t => (
+          {targets.map(t => (
             <div key={t.lbl} style={{ marginBottom: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
                 <span style={{ fontSize: 12, color: 'var(--ink2)' }}>{t.lbl}</span>
@@ -53,8 +57,8 @@ export default function ImpactTracker() {
 
         <div className="card">
           <div className="card-hd"><h3>Impact by sector</h3></div>
-          {IMPACT_SECTORS.map((s, i) => (
-            <div key={s.n} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderBottom: i < IMPACT_SECTORS.length - 1 ? '1px solid var(--border)' : 'none' }}>
+          {sectors.map((s, i) => (
+            <div key={s.n} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderBottom: i < sectors.length - 1 ? '1px solid var(--border)' : 'none' }}>
               <div style={{ width: 8, height: 8, borderRadius: '50%', background: s.col, flexShrink: 0 }}></div>
               <div style={{ flex: 1, fontSize: 12, color: 'var(--ink2)' }}>{s.n}</div>
               <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--green)' }}>{s.co2} CO₂</div>

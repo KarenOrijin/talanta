@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { PROJECTS } from '../../data.js';
+import { useApi } from '../../api';
 
 const FILTERS = [
-  { key: 'all',              label: 'All (147)' },
+  { key: 'all',              label: `All (${PROJECTS.length})` },
   { key: 'Renewable Energy', label: 'Renewable Energy' },
   { key: 'Adaptation',       label: 'Adaptation' },
   { key: 'Forests',          label: 'Forests & Land' },
@@ -17,21 +18,23 @@ const STATUS_CLASS = {
   completed: 'badge-blue',
 };
 
+function localFilter(filter) {
+  if (filter === 'all') return PROJECTS;
+  return PROJECTS.filter(p =>
+    p.sector.toLowerCase().includes(filter.toLowerCase()) ||
+    p.title.toLowerCase().includes(filter.toLowerCase())
+  );
+}
+
 export default function Projects() {
   const [filter, setFilter] = useState('all');
-
-  const rows = filter === 'all'
-    ? PROJECTS
-    : PROJECTS.filter(p =>
-        p.sector.toLowerCase().includes(filter.toLowerCase()) ||
-        p.title.toLowerCase().includes(filter.toLowerCase())
-      );
+  const { data: rows } = useApi(`/api/projects?filter=${filter}`, localFilter(filter));
 
   return (
     <div>
       <div className="page-header">
         <h1>Projects</h1>
-        <p>147 active climate finance projects across 34 countries — filterable by sector, status, donor, and country</p>
+        <p>10 seed projects — filterable by sector, status, donor, and country</p>
       </div>
 
       <div className="filter-bar">

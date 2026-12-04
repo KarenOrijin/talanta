@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useApiHealth } from './api';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
 import BottomBar from './components/BottomBar';
@@ -16,6 +17,7 @@ export default function App() {
   const [activePanel, setActivePanel] = useState('overview');
   const [role, setRole] = useState('gov');
   const [alertVisible, setAlertVisible] = useState(true);
+  const apiUp = useApiHealth();
 
   return (
     <div className="app">
@@ -26,7 +28,7 @@ export default function App() {
         onRoleChange={setRole}
       />
       <div className="main">
-        <Topbar activePanel={activePanel} />
+        <Topbar activePanel={activePanel} apiUp={apiUp} />
         <div className="content-area">
           {activePanel === 'overview'     && <Overview alertVisible={alertVisible} onDismissAlert={() => setAlertVisible(false)} />}
           {activePanel === 'flows'        && <FinanceFlows />}
@@ -38,7 +40,7 @@ export default function App() {
           {activePanel === 'compliance'   && <Compliance />}
           {activePanel === 'access'       && <FundingAccess />}
         </div>
-        <BottomBar />
+        <BottomBar apiUp={apiUp} />
       </div>
     </div>
   );

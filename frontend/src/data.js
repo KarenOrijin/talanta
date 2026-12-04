@@ -126,10 +126,22 @@ export const IMPACT_SECTORS = [
   { n: 'Urban Resilience', co2: '0.4Mt', col: '#D85A30' },
 ];
 
+export const OVERVIEW_KPIS = {
+  total_committed: '$4.82B',
+  disbursed: '$2.41B',
+  disbursement_rate: '50.1%',
+  active_projects: 10,
+  countries: 8,
+  co2_avoided: '18.4Mt',
+  co2_target: '12Mt',
+  beneficiaries: '6.2M',
+  reporting_rate: '87%',
+};
+
 export const NAV_PANELS = [
   { id: 'overview', label: 'Overview', icon: '◉', section: 'Core' },
   { id: 'flows', label: 'Finance Flows', icon: '⇄', section: 'Core' },
-  { id: 'projects', label: 'Projects', icon: '◫', badge: '147', badgeClass: 'green', section: 'Core' },
+  { id: 'projects', label: 'Projects', icon: '◫', badge: '10', badgeClass: 'green', section: 'Core' },
   { id: 'verification', label: 'Verification & MRV', icon: '✓', section: 'Intelligence' },
   { id: 'risk', label: 'Risk Monitor', icon: '⚠', badge: '3', section: 'Intelligence' },
   { id: 'impact', label: 'Impact Tracker', icon: '◈', section: 'Intelligence' },
@@ -142,7 +154,7 @@ export const PANEL_TITLES = {
   overview: 'Overview / Dashboard',
   flows: 'Finance Flows / Tracking',
   projects: 'Projects / All Projects',
-  verification: 'Verification & MRV / Anti-greenwashing',
+  verification: 'Verification & MRV / Claims review',
   risk: 'Risk Monitor / Portfolio Risk',
   impact: 'Impact Tracker / Outcomes',
   reporting: 'Reports & IATI / Publishing',

@@ -1,5 +1,6 @@
 import React from 'react';
 import { RISK_FLAGS } from '../../data.js';
+import { useApi } from '../../api';
 
 const RISK_SCORES = [
   { lbl: 'Renewable', val: 72, c: 'var(--green)' },
@@ -11,46 +12,40 @@ const RISK_SCORES = [
 ];
 
 export default function RiskMonitor() {
+  const { data: flags } = useApi('/api/risk/flags', RISK_FLAGS);
+  const high = flags.filter(f => f.sev === 'HIGH').length;
+  const med = flags.filter(f => f.sev === 'MED').length;
+
   return (
     <div>
       <div className="page-header">
         <h1>Risk Monitor</h1>
-        <p>Physical climate risk, transition risk, and project execution risk — all in one view</p>
+        <p>Physical climate risk, transition risk, and project execution flags — seed records, not a live risk engine</p>
       </div>
 
       <div className="alert-bar">
         <span className="alert-bar-icon">🔴</span>
-        <span><strong>3 active flags:</strong> GCF/FP/201 disbursement overdue 47 days · AFDB/CLI/088 reporting gap · EU/NDICI/044 scope change unverified</span>
+        <span><strong>{flags.length} seed flags</strong></span>
       </div>
 
       <div className="kpi-row">
         <div className="kpi danger">
-          <div className="kpi-label">High risk projects</div>
-          <div className="kpi-val">3</div>
-          <div className="kpi-sub down">↑ from 1 last month</div>
+          <div className="kpi-label">High risk</div>
+          <div className="kpi-val">{high}</div>
+          <div className="kpi-sub down">from seed flags</div>
         </div>
         <div className="kpi warn">
           <div className="kpi-label">Medium risk</div>
-          <div className="kpi-val">14</div>
-          <div className="kpi-sub warn">under watch</div>
-        </div>
-        <div className="kpi">
-          <div className="kpi-label">Low risk</div>
-          <div className="kpi-val">130</div>
-          <div className="kpi-sub up">on track</div>
-        </div>
-        <div className="kpi">
-          <div className="kpi-label">Portfolio VaR</div>
-          <div className="kpi-val">$84M</div>
-          <div className="kpi-sub">at 95% confidence</div>
+          <div className="kpi-val">{med}</div>
+          <div className="kpi-sub warn">from seed flags</div>
         </div>
       </div>
 
       <div className="g2">
         <div className="card">
           <div className="card-hd"><h3>Risk flags — requires action</h3></div>
-          {RISK_FLAGS.map((r, i) => (
-            <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '11px 0', borderBottom: i < RISK_FLAGS.length - 1 ? '1px solid var(--border)' : 'none' }}>
+          {flags.map((r, i) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '11px 0', borderBottom: i < flags.length - 1 ? '1px solid var(--border)' : 'none' }}>
               <span className={`badge ${r.sevC}`} style={{ flexShrink: 0, marginTop: 2 }}>{r.sev}</span>
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--ink)', marginBottom: 2 }}>{r.proj}</div>
@@ -74,7 +69,7 @@ export default function RiskMonitor() {
             ))}
           </div>
           <div style={{ fontSize: 10, color: 'var(--ink4)' }}>
-            Score = 0 (highest risk) → 100 (lowest risk). Composite of physical, transition, and execution risk.
+            Illustrative scores (0 = highest risk, 100 = lowest). Not computed from a live model.
           </div>
         </div>
       </div>

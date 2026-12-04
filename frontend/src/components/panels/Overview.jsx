@@ -1,9 +1,14 @@
 import React from 'react';
-import { SECTORS, FEED, COUNTRIES, SDGS } from '../../data.js';
-
-const MAX_SECTOR = Math.max(...SECTORS.map(s => s.v));
+import { SECTORS, FEED, COUNTRIES, SDGS, OVERVIEW_KPIS } from '../../data.js';
+import { useApi } from '../../api';
 
 export default function Overview({ alertVisible, onDismissAlert }) {
+  const { data: kpis } = useApi('/api/overview/kpis', OVERVIEW_KPIS);
+  const { data: sectors } = useApi('/api/overview/sectors', SECTORS);
+  const { data: feed } = useApi('/api/overview/feed', FEED);
+  const { data: countries } = useApi('/api/overview/countries', COUNTRIES);
+  const maxSector = Math.max(1, ...sectors.map(s => s.v));
+
   return (
     <div>
       {/* ── Alert ── */}
@@ -21,39 +26,39 @@ export default function Overview({ alertVisible, onDismissAlert }) {
       {/* ── Page header ── */}
       <div className="page-header">
         <h1>Climate Finance Overview</h1>
-        <p>Real-time intelligence across all climate finance flows, projects, and impact outcomes</p>
+        <p>Illustrative seed dataset — not a live climate-finance ledger</p>
       </div>
 
       {/* ── KPIs ── */}
       <div className="kpi-row">
         <div className="kpi">
           <div className="kpi-label">Total committed</div>
-          <div className="kpi-val">$4.82B</div>
+          <div className="kpi-val">{kpis.total_committed}</div>
           <div className="kpi-sub up">↑ +12% YoY</div>
         </div>
         <div className="kpi">
           <div className="kpi-label">Disbursed</div>
-          <div className="kpi-val">$2.41B</div>
-          <div className="kpi-sub">50.1% of committed</div>
+          <div className="kpi-val">{kpis.disbursed}</div>
+          <div className="kpi-sub">{kpis.disbursement_rate} of committed</div>
         </div>
         <div className="kpi">
-          <div className="kpi-label">Active projects</div>
-          <div className="kpi-val">147</div>
-          <div className="kpi-sub">34 countries</div>
+          <div className="kpi-label">Seed projects</div>
+          <div className="kpi-val">{kpis.active_projects}</div>
+          <div className="kpi-sub">{kpis.countries} countries in seed</div>
         </div>
         <div className="kpi">
           <div className="kpi-label">CO₂ avoided</div>
-          <div className="kpi-val">18.4Mt</div>
-          <div className="kpi-sub up">↑ vs. 12Mt target</div>
+          <div className="kpi-val">{kpis.co2_avoided}</div>
+          <div className="kpi-sub up">↑ vs. {kpis.co2_target} target</div>
         </div>
         <div className="kpi">
           <div className="kpi-label">Beneficiaries</div>
-          <div className="kpi-val">6.2M</div>
+          <div className="kpi-val">{kpis.beneficiaries}</div>
           <div className="kpi-sub">direct reach</div>
         </div>
         <div className="kpi warn">
           <div className="kpi-label">Reporting rate</div>
-          <div className="kpi-val">87%</div>
+          <div className="kpi-val">{kpis.reporting_rate}</div>
           <div className="kpi-sub warn">⚠ 13% overdue</div>
         </div>
       </div>
@@ -64,13 +69,13 @@ export default function Overview({ alertVisible, onDismissAlert }) {
         <div className="card">
           <div className="card-hd">
             <h3>Finance flows by sector</h3>
-            <span className="card-hd-sub">USD millions, 2024</span>
+            <span className="card-hd-sub">USD millions, illustrative</span>
           </div>
-          {SECTORS.map(s => (
+          {sectors.map(s => (
             <div key={s.n} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
               <div style={{ fontSize: 11, color: 'var(--ink3)', width: 110, textAlign: 'right', flexShrink: 0 }}>{s.n}</div>
               <div style={{ flex: 1, height: 14, background: 'var(--surface2)', borderRadius: 4, overflow: 'hidden' }}>
-                <div style={{ width: `${Math.round(s.v / MAX_SECTOR * 100)}%`, height: 14, borderRadius: 4, background: s.c }}></div>
+                <div style={{ width: `${Math.round(s.v / maxSector * 100)}%`, height: 14, borderRadius: 4, background: s.c }}></div>
               </div>
               <div style={{ fontSize: 11, color: 'var(--ink)', fontWeight: 500, width: 44, flexShrink: 0, fontFeatureSettings: "'tnum'" }}>${s.v}M</div>
             </div>
@@ -116,10 +121,10 @@ export default function Overview({ alertVisible, onDismissAlert }) {
         {/* Activity feed */}
         <div className="card">
           <div className="card-hd">
-            <h3>Live activity feed</h3>
+            <h3>Activity feed</h3>
             <span className="card-action">View all</span>
           </div>
-          {FEED.map((f, i) => (
+          {feed.map((f, i) => (
             <div key={i} className="feed-item">
               <div className="feed-icon-wrap" style={{ background: f.bg }}>{f.icon}</div>
               <div className="feed-body">
@@ -135,22 +140,19 @@ export default function Overview({ alertVisible, onDismissAlert }) {
         <div className="card">
           <div className="card-hd">
             <h3>Geographic reach</h3>
-            <span className="card-hd-sub">Africa focus</span>
+            <span className="card-hd-sub">Africa focus · seed set</span>
           </div>
           <div className="map-area">
-            {COUNTRIES.map(c => (
+            {countries.map(c => (
               <div key={c.name} className="map-pin" style={{ top: c.top, left: c.left }} title={`${c.name}: ${c.amt}`}>
                 <div className="pin-lbl">{c.name}</div>
                 <div className={`pin-dot${c.size === 'large' ? ' large' : ''}`}></div>
               </div>
             ))}
-            <div style={{ position: 'absolute', bottom: 8, right: 10, fontSize: 9, color: 'var(--ink4)', fontStyle: 'italic' }}>
-              Sub-Saharan Africa · 34 countries
-            </div>
           </div>
           <div className="section-lbl">Top recipient countries</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-            {COUNTRIES.map(c => (
+            {countries.map(c => (
               <span key={c.name} style={{ fontSize: 10, padding: '3px 9px', borderRadius: 12, background: 'var(--surface2)', color: 'var(--ink3)' }}>
                 {c.name} <span style={{ color: 'var(--green)', fontWeight: 500 }}>{c.amt}</span>
               </span>

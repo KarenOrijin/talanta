@@ -1,7 +1,6 @@
 import React from 'react';
 import { DONORS, SECTORS, DISB_EVENTS } from '../../data.js';
-
-const MAX_DONOR = Math.max(...DONORS.map(d => d.v));
+import { useApi } from '../../api';
 
 const INSTRUMENTS = [
   { label: 'Grants',            val: '$2.02B — 42%', pct: 42, c: 'var(--green)' },
@@ -11,18 +10,23 @@ const INSTRUMENTS = [
 ];
 
 export default function FinanceFlows() {
+  const { data: donors } = useApi('/api/flows/donors', DONORS);
+  const { data: sectors } = useApi('/api/overview/sectors', SECTORS);
+  const { data: events } = useApi('/api/flows/disbursements', DISB_EVENTS);
+  const maxDonor = Math.max(1, ...donors.map(d => d.v));
+
   return (
     <div>
       <div className="page-header">
         <h1>Finance Flows</h1>
-        <p>Track where every dollar is committed, disbursed, and verified across donors and recipients</p>
+        <p>Illustrative donor mix and disbursement timeline — not a live IATI pull</p>
       </div>
 
       <div className="kpi-row">
         <div className="kpi">
           <div className="kpi-label">Total mobilised</div>
           <div className="kpi-val">$4.82B</div>
-          <div className="kpi-sub up">↑ 12% YoY</div>
+          <div className="kpi-sub up">illustrative headline</div>
         </div>
         <div className="kpi">
           <div className="kpi-label">Disbursed</div>
@@ -37,7 +41,7 @@ export default function FinanceFlows() {
         <div className="kpi warn">
           <div className="kpi-label">Undisbursed</div>
           <div className="kpi-val">$2.41B</div>
-          <div className="kpi-sub warn">⚠ pending 34 reports</div>
+          <div className="kpi-sub warn">⚠ modelled remainder</div>
         </div>
       </div>
 
@@ -46,10 +50,10 @@ export default function FinanceFlows() {
         <div className="card">
           <div className="card-hd">
             <h3>Donor portfolios</h3>
-            <span className="card-hd-sub">committed USD</span>
+            <span className="card-hd-sub">committed USD · seed</span>
           </div>
           <div className="card-scroll">
-            {DONORS.map(d => (
+            {donors.map(d => (
               <div key={d.abbr} className="flow-row">
                 <div className="flow-dot" style={{ background: d.c }}></div>
                 <div style={{ flex: 1 }}>
@@ -57,7 +61,7 @@ export default function FinanceFlows() {
                 </div>
                 <div className="flow-bar-wrap">
                   <div className="flow-bar-track">
-                    <div className="flow-bar-fill" style={{ width: `${Math.round(d.v / MAX_DONOR * 100)}%`, background: d.c }}></div>
+                    <div className="flow-bar-fill" style={{ width: `${Math.round(d.v / maxDonor * 100)}%`, background: d.c }}></div>
                   </div>
                 </div>
                 <div className="flow-amt">${d.v}M</div>
@@ -82,7 +86,7 @@ export default function FinanceFlows() {
           ))}
           <hr className="green-rule" />
           <div className="section-lbl">Sector allocation</div>
-          {SECTORS.map(s => (
+          {sectors.map(s => (
             <div key={s.n} style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 5 }}>
               <div style={{ width: 8, height: 8, borderRadius: '50%', background: s.c, flexShrink: 0 }}></div>
               <div style={{ fontSize: 11, color: 'var(--ink3)', flex: 1 }}>{s.n}</div>
@@ -109,7 +113,7 @@ export default function FinanceFlows() {
             </tr>
           </thead>
           <tbody>
-            {DISB_EVENTS.map((e, i) => (
+            {events.map((e, i) => (
               <tr key={i}>
                 <td style={{ color: 'var(--ink4)' }}>{e.date}</td>
                 <td>
