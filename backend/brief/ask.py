@@ -10,7 +10,7 @@ from pathlib import Path
 from brief.corpus import build_docs
 from brief.ground import REFUSAL, ground_answer
 from brief.llm import LLMError, ask_llm, complete, llm_configured
-from brief.retrieve import retrieve, tokenize
+from brief.retrieve import retrieve
 from brief.tools import TOOLS, run_tool
 
 LOG_PATH = Path(__file__).resolve().parent.parent / "brief_log.db"
@@ -27,20 +27,12 @@ def _corpus_blob() -> str:
 def _should_refuse_extractive(question: str, chunks: list[dict]) -> bool:
     if not chunks:
         return True
-    blob = " ".join(
-        f"{c.get('id', '')} {c.get('title', '')} {c.get('text', '')}" for c in chunks
-    ).lower()
     corpus = _corpus_blob()
     for name in NAME_RE.findall(question or ""):
         first = name.split()[0].lower()
         if first in {"what", "which", "how", "who", "where", "when"}:
             continue
         if name.lower() not in corpus:
-            return True
-        if name.lower() not in blob:
-            return True
-    for tok in tokenize(question):
-        if len(tok) >= 4 and tok not in corpus:
             return True
     return False
 

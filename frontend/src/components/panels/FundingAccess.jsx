@@ -8,28 +8,28 @@ const TOOLS = [
     label: 'Capital stack calculator',
     bg: 'var(--green-light)',
     col: 'var(--green-dark)',
-    question: 'How is the seed capital stack split across grants, concessional loans, market loans, and guarantees?',
+    question: 'What funding opportunities are in the seed and what are their match scores?',
   },
   {
     icon: '📝',
     label: 'Application templates',
     bg: 'var(--blue-light)',
     col: '#1D4ED8',
-    question: 'What seed reporting formats and application templates does this portfolio map to?',
+    question: 'What reporting completeness scores do seed donors have?',
   },
   {
     icon: '🛡',
     label: 'De-risking tools',
     bg: 'var(--amber-light)',
     col: '#8A5700',
-    question: 'What de-risking issues appear in the seed risk flags?',
+    question: 'What HIGH risk flags are in the seed?',
   },
   {
     icon: '🤝',
     label: 'Advisor network',
     bg: 'var(--surface2)',
     col: 'var(--ink3)',
-    question: 'Which seed donors and facilities could advise a blended-finance application?',
+    question: 'Which seed donors have the largest share?',
   },
 ];
 
@@ -39,7 +39,7 @@ export default function FundingAccess({ openBot, showToast, queueAction, queuedA
   function onApply(f) {
     queueAction(f.name, 'apply');
     showToast('Application queued in this session — not submitted to GCF/AfDB.');
-    openBot(`Draft a seed application note for ${f.name}`);
+    openBot(`What is in the seed for ${f.name}?`);
   }
 
   return (

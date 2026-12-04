@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from data.seed_data import (
+    COMPLIANCE_DONORS,
     DISB_EVENTS,
     DONORS,
     FUND_OPPS,
@@ -122,6 +123,17 @@ def _build() -> list[dict]:
                     f"Funding opportunity {opp['name']}: {opp['amt']}, "
                     f"deadline {opp['deadline']}, illustrative match {opp['match']}. "
                     f"Seed facility list, not a live donor API."
+                ),
+            }
+        )
+    for d in COMPLIANCE_DONORS:
+        docs.append(
+            {
+                "id": f"compliance:{d['name']}",
+                "title": d["name"],
+                "text": (
+                    f"Reporting completeness for donor {d['name']} in the seed is {d['pct']}%. "
+                    f"Not a live IATI Registry pull."
                 ),
             }
         )

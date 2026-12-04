@@ -33,14 +33,6 @@ export default function BotDock({
   return (
     <>
       {open && (
-        <div
-          className="bot-overlay"
-          onClick={onClose}
-          aria-hidden="true"
-        />
-      )}
-
-      {open && (
         <aside className="bot-dock" role="dialog" aria-label="Talanta Brief">
           <div className="bot-dock-hd">
             <div>

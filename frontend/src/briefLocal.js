@@ -1,5 +1,14 @@
 // Offline extractive path over the dashboard seed. Not a live LLM and not a donor API.
-import { PROJECTS, RISK_FLAGS, VERIFS, DONORS, DISB_EVENTS } from './data.js';
+import {
+  PROJECTS,
+  RISK_FLAGS,
+  VERIFS,
+  DONORS,
+  DISB_EVENTS,
+  FUND_OPPS,
+  NDC_TARGETS,
+  COMPLIANCE_DONORS,
+} from './data.js';
 
 const STOP = new Set([
   'a', 'an', 'the', 'is', 'are', 'was', 'were', 'be', 'of', 'in', 'on', 'for',
@@ -71,6 +80,34 @@ function buildDocs() {
       text: `Disbursement ${event.amt} on ${event.date} for ${event.proj} (${event.id}).`,
     });
   }
+  NDC_TARGETS.forEach((ndc, i) => {
+    docs.push({
+      id: `ndc:${i}`,
+      title: `NDC-style target ${ndc.lbl}`,
+      text:
+        `NDC-style seed target ${ndc.lbl}: current ${ndc.cur}${ndc.unit} ` +
+        `of ${ndc.tgt}${ndc.unit} (${ndc.pct}% of target). Not a UNFCCC feed.`,
+    });
+  });
+  FUND_OPPS.forEach((opp, i) => {
+    docs.push({
+      id: `fund:${i}`,
+      title: opp.name,
+      text:
+        `Funding opportunity ${opp.name}: ${opp.amt}, ` +
+        `deadline ${opp.deadline}, illustrative match ${opp.match}. ` +
+        `Seed facility list, not a live donor API.`,
+    });
+  });
+  for (const d of COMPLIANCE_DONORS) {
+    docs.push({
+      id: `compliance:${d.name}`,
+      title: d.name,
+      text:
+        `Reporting completeness for donor ${d.name} in the seed is ${d.pct}%. ` +
+        `Not a live IATI Registry pull.`,
+    });
+  }
   return docs;
 }
 
@@ -100,16 +137,12 @@ export function retrieve(question, k = 4) {
 
 function shouldRefuse(question, chunks) {
   if (!chunks.length) return true;
-  const blob = chunks.map((c) => `${c.id} ${c.title} ${c.text}`).join(' ').toLowerCase();
   const corpus = buildDocs().map((d) => `${d.id} ${d.title} ${d.text}`).join(' ').toLowerCase();
   const names = String(question || '').match(NAME_RE) || [];
   for (const name of names) {
     const first = name.split(' ')[0].toLowerCase();
     if (['what', 'which', 'how', 'who', 'where', 'when'].includes(first)) continue;
-    if (!corpus.includes(name.toLowerCase()) || !blob.includes(name.toLowerCase())) return true;
-  }
-  for (const tok of tokenize(question)) {
-    if (tok.length >= 4 && !corpus.includes(tok)) return true;
+    if (!corpus.includes(name.toLowerCase())) return true;
   }
   return false;
 }

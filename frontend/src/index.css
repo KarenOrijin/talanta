@@ -723,9 +723,6 @@ button.ndc-click { margin-bottom: 12px; display: block; }
 }
 
 /* Global Brief bot */
-.bot-overlay {
-  position: fixed; inset: 0; background: transparent; z-index: 39;
-}
 .bot-fab {
   position: fixed; right: 20px; bottom: 52px; z-index: 40;
   width: 56px; height: 56px; border-radius: 50%;

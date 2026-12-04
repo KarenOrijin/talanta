@@ -30,6 +30,13 @@ def test_moon_bank_refused():
     ), "must not invent a dollar amount for Moon Bank"
 
 
+def test_gcf_readiness_not_refused():
+    result = ask("What is in the seed for GCF Readiness Programme?")
+    assert result["refused"] is False
+    ans = result["answer"].lower()
+    assert "gcf" in ans or "readiness" in ans
+
+
 def test_ground_answer_strips_hallucinated_id_and_money():
     chunks = retrieve("Kenya geothermal overdue")
     out = ground_answer(
