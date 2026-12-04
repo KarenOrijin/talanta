@@ -1,0 +1,28 @@
+# Karen Wanyama
+
+Software engineer in Nairobi. I build production web systems for climate, agriculture, and African supply chains.
+
+Currently at **[Orijin](https://orijin.io)** — farm-to-export software so coffee and cocoa producers can meet EUDR and buyer traceability requirements.
+
+Interested in applied AI that holds up in the field. I will not claim an LLM in a repo that does not call one.
+
+## Featured work
+
+**[Talanta](https://github.com/KarenOrijin/talanta)** — climate finance intelligence  
+Live demo: [talanta-lovat.vercel.app](https://talanta-lovat.vercel.app)
+
+React + FastAPI MVP. Role-based dashboards (government, donor, implementer, investor).
+
+| | In this repo |
+| --- | --- |
+| AI / LLM | None — MRV UI is seed records, not a model |
+| Database | None — in-memory seed (`seed_data.py`) |
+| APIs | First-party FastAPI (15 GET routes, pytest). No IATI / Sentinel / OpenAI. Client falls back to seed if the API is down. |
+
+## Stack
+
+Python · FastAPI · JavaScript · React · GitHub Actions · Vercel
+
+## Contact
+
+[karen@orijin.io](mailto:karen@orijin.io) · [LinkedIn](https://www.linkedin.com/in/karen-wanyama-051376244)
