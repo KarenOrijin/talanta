@@ -559,6 +559,7 @@ html, body { height: 100%; background: var(--surface); color: var(--ink); font-f
   border-radius: 10px;
   font-size: 13px;
   line-height: 1.5;
+  white-space: pre-wrap;
 }
 .brief-bubble.user {
   align-self: flex-end;
@@ -626,3 +627,140 @@ html, body { height: 100%; background: var(--surface); color: var(--ink); font-f
 }
 .brief-composer .action-cta { margin-left: auto; }
 .filter-bar .filter-chip { font-family: var(--font); }
+
+/* ── Interactive controls ── */
+button { font-family: inherit; }
+button.avatar { border: none; padding: 0; }
+.sidebar .sidebar-role { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.07); border-bottom: none; }
+
+.click-row { cursor: pointer; }
+button.click-row, button.feed-item, button.flow-row, button.verify-row, button.comp-row,
+button.ndc-click, button.sector-click, button.impact-card, button.risk-item {
+  width: 100%; text-align: left; font-family: inherit; color: inherit;
+}
+button.feed-item, button.flow-row, button.verify-row, button.comp-row,
+button.ndc-click, button.sector-click {
+  background: none; border: none;
+}
+button.feed-item, button.flow-row, button.verify-row {
+  border-bottom: 1px solid var(--border);
+  padding: 10px 0;
+}
+button.feed-item:last-child, button.flow-row:last-child, button.verify-row:last-child { border-bottom: none; }
+button.feed-item:hover, button.flow-row:hover, button.verify-row:hover,
+button.comp-row:hover, button.ndc-click:hover, button.sector-click:hover,
+tr.click-row:hover td, .click-row:hover { background: var(--surface); }
+button.impact-card { cursor: pointer; }
+button.risk-item { border: none; cursor: pointer; }
+button.map-pin { background: transparent; border: none; padding: 0; font: inherit; color: inherit; }
+button.ndc-click { margin-bottom: 12px; display: block; }
+
+.alert-bar-text {
+  background: none; border: none; text-align: left; font: inherit; color: inherit;
+  cursor: pointer; flex: 1; padding: 0;
+}
+.alert-bar-text:hover { text-decoration: underline; }
+
+.country-chip {
+  font-size: 10px; padding: 3px 9px; border-radius: 12px;
+  background: var(--surface2); color: var(--ink3); border: 1px solid transparent;
+  cursor: pointer; font-family: inherit;
+}
+.country-chip:hover { border-color: var(--green-mid); background: var(--green-light); }
+
+.tool-tile {
+  border-radius: 8px; padding: 12px; text-align: center; cursor: pointer;
+  border: none; font-family: inherit;
+}
+.tool-tile:hover { filter: brightness(0.97); }
+
+.action-cta:disabled, .action-cta.queued {
+  opacity: 0.75; cursor: default; background: var(--surface2); color: var(--ink3);
+  border-color: var(--border);
+}
+.action-cta:disabled:hover { background: var(--surface2); color: var(--ink3); }
+
+/* Search + popovers */
+.search-wrap { position: relative; }
+.search-drop {
+  position: absolute; top: calc(100% + 6px); left: 0; width: 320px;
+  background: var(--white); border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(14,27,20,0.12); z-index: 30; padding: 6px;
+  max-height: 360px; overflow-y: auto;
+}
+.search-hit {
+  display: flex; flex-direction: column; gap: 2px; width: 100%;
+  background: none; border: none; text-align: left; padding: 8px 10px;
+  border-radius: 8px; cursor: pointer; font-family: inherit;
+}
+.search-hit:hover { background: var(--surface); }
+.search-hit-kind { font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green-dark); font-weight: 600; }
+.search-hit-title { font-size: 12px; color: var(--ink); font-weight: 500; }
+.search-hit-sub { font-size: 11px; color: var(--ink4); }
+
+.tb-menu { position: relative; }
+.popover {
+  position: absolute; top: calc(100% + 8px); right: 0; width: 280px;
+  background: var(--white); border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(14,27,20,0.12); z-index: 30; padding: 8px;
+}
+.popover-hd { font-size: 11px; font-weight: 600; color: var(--ink); padding: 6px 8px 8px; }
+.popover-note { font-size: 11px; color: var(--ink4); padding: 0 8px 8px; line-height: 1.45; }
+.popover-item {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  background: none; border: none; text-align: left; padding: 8px;
+  border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 12px; color: var(--ink2);
+}
+.popover-item:hover, .popover-item.on { background: var(--green-light); }
+.popover-item-text { flex: 1; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 56px; left: 50%; transform: translateX(-50%);
+  z-index: 45; background: var(--ink); color: white;
+  padding: 10px 16px; border-radius: 8px; font-size: 12px;
+  max-width: 420px; box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+}
+
+/* Global Brief bot */
+.bot-overlay {
+  position: fixed; inset: 0; background: transparent; z-index: 39;
+}
+.bot-fab {
+  position: fixed; right: 20px; bottom: 52px; z-index: 40;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--green); color: white; border: none;
+  font-family: inherit; font-size: 12px; font-weight: 600;
+  box-shadow: 0 8px 20px rgba(15,110,86,0.35); cursor: pointer;
+}
+.bot-fab:hover { background: var(--green-dark); }
+.bot-dock {
+  position: fixed; right: 16px; bottom: 52px; z-index: 40;
+  width: 360px; max-height: 70vh;
+  background: var(--white); border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(14,27,20,0.18);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.bot-dock-hd {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: 14px 16px 10px; border-bottom: 1px solid var(--border);
+}
+.bot-dock-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+.bot-dock-sub { font-size: 11px; color: var(--ink4); margin-top: 2px; }
+.bot-dock-close {
+  background: none; border: none; font-size: 20px; cursor: pointer;
+  color: var(--ink4); line-height: 1; padding: 0 4px;
+}
+.bot-dock-close:hover { color: var(--ink); }
+.bot-dock-body { padding: 12px 14px 14px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+.bot-dock .brief-chat { min-height: 0; max-height: calc(70vh - 70px); overflow: auto; }
+.bot-dock .brief-thread { max-height: 28vh; min-height: 80px; }
+.bot-dock .brief-input { min-height: 56px; }
+
+@media (max-width: 640px) {
+  .bot-dock {
+    left: 8px; right: 8px; width: auto; bottom: 46px; max-height: 75vh;
+  }
+  .toast { left: 12px; right: 80px; transform: none; max-width: none; }
+  .search-drop { width: min(320px, 80vw); right: 0; left: auto; }
+}

@@ -2,12 +2,33 @@ import React from 'react';
 import { SECTORS, FEED, COUNTRIES, SDGS, OVERVIEW_KPIS } from '../../data.js';
 import { useApi } from '../../api';
 
-export default function Overview({ alertVisible, onDismissAlert }) {
+const PROJECT_ID_RE = /\b([A-Z]{2,}\/[A-Z0-9]+\/[A-Z0-9]+|[A-Z]{2}\/P\d+)\b/;
+
+export default function Overview({
+  alertVisible,
+  onDismissAlert,
+  onNav,
+  openBot,
+  setProjectCountry,
+  setProjectFilter,
+}) {
   const { data: kpis } = useApi('/api/overview/kpis', OVERVIEW_KPIS);
   const { data: sectors } = useApi('/api/overview/sectors', SECTORS);
   const { data: feed } = useApi('/api/overview/feed', FEED);
   const { data: countries } = useApi('/api/overview/countries', COUNTRIES);
   const maxSector = Math.max(1, ...sectors.map(s => s.v));
+
+  function goCountry(name) {
+    setProjectFilter('all');
+    setProjectCountry(name);
+    onNav('projects');
+    openBot(`What seed projects are in ${name}?`);
+  }
+
+  function onFeedClick(item) {
+    openBot(item.title);
+    if (PROJECT_ID_RE.test(item.meta || '')) onNav('projects');
+  }
 
   return (
     <div>
@@ -15,11 +36,11 @@ export default function Overview({ alertVisible, onDismissAlert }) {
       {alertVisible && (
         <div className="alert-bar">
           <span className="alert-bar-icon">⚠</span>
-          <span>
+          <button type="button" className="alert-bar-text" onClick={() => onNav('risk')}>
             <strong>3 projects</strong> have overdue disbursement reports — risk flags raised for
             GCF/FP/201, AFDB/CLI/088, and EU/NDICI/044.
-          </span>
-          <button className="alert-bar-close" onClick={onDismissAlert}>×</button>
+          </button>
+          <button type="button" className="alert-bar-close" onClick={onDismissAlert}>×</button>
         </div>
       )}
 
@@ -122,17 +143,17 @@ export default function Overview({ alertVisible, onDismissAlert }) {
         <div className="card">
           <div className="card-hd">
             <h3>Activity feed</h3>
-            <span className="card-action">View all</span>
+            <button type="button" className="card-action" onClick={() => onNav('flows')}>View all</button>
           </div>
           {feed.map((f, i) => (
-            <div key={i} className="feed-item">
+            <button type="button" key={i} className="feed-item click-row" onClick={() => onFeedClick(f)}>
               <div className="feed-icon-wrap" style={{ background: f.bg }}>{f.icon}</div>
               <div className="feed-body">
                 <div className="feed-title">{f.title}</div>
                 <div className="feed-meta">{f.meta}</div>
               </div>
               {f.amt && <div className="feed-amt">{f.amt}</div>}
-            </div>
+            </button>
           ))}
         </div>
 
@@ -144,18 +165,30 @@ export default function Overview({ alertVisible, onDismissAlert }) {
           </div>
           <div className="map-area">
             {countries.map(c => (
-              <div key={c.name} className="map-pin" style={{ top: c.top, left: c.left }} title={`${c.name}: ${c.amt}`}>
+              <button
+                type="button"
+                key={c.name}
+                className="map-pin"
+                style={{ top: c.top, left: c.left }}
+                title={`${c.name}: ${c.amt}`}
+                onClick={() => goCountry(c.name)}
+              >
                 <div className="pin-lbl">{c.name}</div>
                 <div className={`pin-dot${c.size === 'large' ? ' large' : ''}`}></div>
-              </div>
+              </button>
             ))}
           </div>
           <div className="section-lbl">Top recipient countries</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
             {countries.map(c => (
-              <span key={c.name} style={{ fontSize: 10, padding: '3px 9px', borderRadius: 12, background: 'var(--surface2)', color: 'var(--ink3)' }}>
+              <button
+                type="button"
+                key={c.name}
+                className="country-chip"
+                onClick={() => goCountry(c.name)}
+              >
                 {c.name} <span style={{ color: 'var(--green)', fontWeight: 500 }}>{c.amt}</span>
-              </span>
+              </button>
             ))}
           </div>
         </div>

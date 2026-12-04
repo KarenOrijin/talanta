@@ -20,7 +20,8 @@ export default function Sidebar({ activePanel, onNav, role, onRoleChange }) {
           <React.Fragment key={section}>
             <div className="sidebar-section">{section}</div>
             {items.map(item => (
-              <div
+              <button
+                type="button"
                 key={item.id}
                 className={`nav-item${activePanel === item.id ? ' active' : ''}`}
                 onClick={() => onNav(item.id)}
@@ -32,7 +33,7 @@ export default function Sidebar({ activePanel, onNav, role, onRoleChange }) {
                     {item.badge}
                   </span>
                 )}
-              </div>
+              </button>
             ))}
           </React.Fragment>
         );

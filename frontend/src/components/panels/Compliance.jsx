@@ -1,13 +1,19 @@
 import React from 'react';
 import { COMPLIANCE_DONORS } from '../../data.js';
 import { useApi } from '../../api';
+import { downloadCsv } from '../../csv.js';
 
 function compColor(pct) { return pct >= 90 ? '#1D9E75' : pct >= 75 ? '#EF9F27' : '#E24B4A'; }
 function compBadge(pct) { return pct >= 90 ? 'badge-green' : pct >= 75 ? 'badge-amber' : 'badge-red'; }
 function compLabel(pct) { return pct >= 90 ? 'Compliant' : pct >= 75 ? 'Partial' : 'Non-compliant'; }
 
-export default function Compliance() {
+export default function Compliance({ openBot, showToast }) {
   const { data: donors } = useApi('/api/compliance/donors', COMPLIANCE_DONORS);
+
+  function exportScores() {
+    downloadCsv('talanta-donors.csv', donors);
+    showToast('Downloaded seed CSV — not a live IATI file.');
+  }
 
   return (
     <div>
@@ -37,17 +43,22 @@ export default function Compliance() {
       <div className="card g-full">
         <div className="card-hd">
           <h3>Reporting completeness by donor</h3>
-          <span className="card-action">Seed scores</span>
+          <button type="button" className="card-action" onClick={exportScores}>Seed scores</button>
         </div>
         {donors.map(d => (
-          <div key={d.name} className="comp-row">
+          <button
+            type="button"
+            key={d.name}
+            className="comp-row click-row"
+            onClick={() => openBot(`Reporting completeness for ${d.name} in the seed`)}
+          >
             <div className="comp-name">{d.name}</div>
             <div className="comp-track">
               <div className="comp-fill" style={{ width: `${d.pct}%`, background: compColor(d.pct) }}></div>
             </div>
             <div className="comp-val">{d.pct}%</div>
             <span className={`badge ${compBadge(d.pct)}`}>{compLabel(d.pct)}</span>
-          </div>
+          </button>
         ))}
       </div>
     </div>

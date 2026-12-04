@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { RISK_FLAGS } from '../../data.js';
 import { useApi } from '../../api';
 
@@ -11,10 +11,17 @@ const RISK_SCORES = [
   { lbl: 'Urban', val: 76, c: 'var(--green)' },
 ];
 
-export default function RiskMonitor() {
+export default function RiskMonitor({ openBot, showToast, queueAction, queuedActions = {} }) {
   const { data: flags } = useApi('/api/risk/flags', RISK_FLAGS);
+  const [alertOn, setAlertOn] = useState(true);
   const high = flags.filter(f => f.sev === 'HIGH').length;
   const med = flags.filter(f => f.sev === 'MED').length;
+
+  function onAction(r) {
+    queueAction(r.proj, r.action);
+    showToast(`${r.action} queued for ${r.proj} (session only)`);
+    openBot(`${r.action} this risk: ${r.issue}`);
+  }
 
   return (
     <div>
@@ -23,10 +30,13 @@ export default function RiskMonitor() {
         <p>Physical climate risk, transition risk, and project execution flags — seed records, not a live risk engine</p>
       </div>
 
-      <div className="alert-bar">
-        <span className="alert-bar-icon">🔴</span>
-        <span><strong>{flags.length} seed flags</strong></span>
-      </div>
+      {alertOn && (
+        <div className="alert-bar">
+          <span className="alert-bar-icon">🔴</span>
+          <span><strong>{flags.length} seed flags</strong></span>
+          <button type="button" className="alert-bar-close" onClick={() => setAlertOn(false)}>×</button>
+        </div>
+      )}
 
       <div className="kpi-row">
         <div className="kpi danger">
@@ -44,28 +54,41 @@ export default function RiskMonitor() {
       <div className="g2">
         <div className="card">
           <div className="card-hd"><h3>Risk flags — requires action</h3></div>
-          {flags.map((r, i) => (
-            <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '11px 0', borderBottom: i < flags.length - 1 ? '1px solid var(--border)' : 'none' }}>
-              <span className={`badge ${r.sevC}`} style={{ flexShrink: 0, marginTop: 2 }}>{r.sev}</span>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--ink)', marginBottom: 2 }}>{r.proj}</div>
-                <div style={{ fontSize: 11, color: 'var(--ink3)' }}>{r.issue}</div>
+          {flags.map((r, i) => {
+            const queued = queuedActions[r.proj] === 'queued';
+            return (
+              <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '11px 0', borderBottom: i < flags.length - 1 ? '1px solid var(--border)' : 'none' }}>
+                <span className={`badge ${r.sevC}`} style={{ flexShrink: 0, marginTop: 2 }}>{r.sev}</span>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--ink)', marginBottom: 2 }}>{r.proj}</div>
+                  <div style={{ fontSize: 11, color: 'var(--ink3)' }}>{r.issue}</div>
+                </div>
+                <button
+                  type="button"
+                  className={`action-cta${queued ? ' queued' : ''}`}
+                  disabled={queued}
+                  onClick={() => onAction(r)}
+                >
+                  {queued ? 'Queued ✓' : `${r.action} →`}
+                </button>
               </div>
-              <button style={{ fontSize: 11, padding: '5px 10px', border: '1px solid var(--border2)', borderRadius: 6, background: 'var(--surface)', cursor: 'pointer', color: 'var(--ink3)', whiteSpace: 'nowrap' }}>
-                {r.action} →
-              </button>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="card">
           <div className="card-hd"><h3>Risk scores by project type</h3></div>
           <div className="risk-grid" style={{ marginBottom: 16 }}>
             {RISK_SCORES.map(s => (
-              <div key={s.lbl} className="risk-item">
+              <button
+                type="button"
+                key={s.lbl}
+                className="risk-item click-row"
+                onClick={() => openBot(`What is the seed risk score for ${s.lbl}?`)}
+              >
                 <div className="risk-val" style={{ color: s.c }}>{s.val}</div>
                 <div className="risk-lbl">{s.lbl}</div>
-              </div>
+              </button>
             ))}
           </div>
           <div style={{ fontSize: 10, color: 'var(--ink4)' }}>

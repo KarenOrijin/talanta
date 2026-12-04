@@ -15,11 +15,13 @@ Reviewers asked this. Direct answers:
 
 | Question | Honest answer |
 | --- | --- |
-| **AI / LLM?** | **Yes, bounded.** The **Brief** panel does lexical retrieval + extractive answers over the 10 seed projects (always, no network). Optional `OPENAI_API_KEY` enables `openai+grounded` Chat Completions via httpx; the model may only cite retrieved chunk ids, and invented project IDs / dollar amounts are refused or stripped. Tests patch the OpenAI client and never call the network. No LangChain, no Anthropic, no local model. |
+| **AI / LLM?** | **Yes, bounded.** The **Brief** panel (and the floating Brief bot) does lexical retrieval + extractive answers over the 10 seed projects (always, no network). Optional `OPENAI_API_KEY` enables `openai+grounded` Chat Completions via httpx; the model may only cite retrieved chunk ids, and invented project IDs / dollar amounts are refused or stripped. Tests patch the OpenAI client and never call the network. No LangChain, no Anthropic, no local model. |
 | **Database?** | **No warehouse SQL for the dashboard seed.** Portfolio rows are Python lists in `backend/data/seed_data.py`, mirrored in `frontend/src/data.js`. 10 project rows, 8 countries. Headline dollar KPIs (`$4.82B`) are illustrative. SQLite (`backend/brief_log.db`, gitignored) is only an optional Brief Q&A log and must not fail the request if the disk is read-only. |
 | **API integrations?** | **First-party REST + optional OpenAI.** FastAPI exposes the original GET endpoints plus Brief (`GET /api/brief/status`, `POST /api/brief/ask`). The React app calls them via `frontend/src/api.js` and **falls back to the local seed** if the API is down (the Vercel demo is frontend-only). **No IATI, Sentinel, GCF, or other live third-party APIs.** |
 
 That is the whole integration surface. CI still runs `vite build` and pytest on every push.
+
+The dashboard is interactive: search, CSV export, session-only action queues, and a global Brief bot on every screen (plus a full Brief panel). All of it still runs on seed data. Queued actions (risk, reporting, funding apply) stay in this browser session and are not sent to live donor systems, GCF, AfDB, or the IATI Registry.
 
 ## Stack
 
@@ -87,7 +89,7 @@ When FastAPI is running, the topbar shows **API connected** and the footer shows
 | GET | `/api/compliance/donors` | Reporting completeness — not IATI Registry |
 | GET | `/api/access/opportunities` | Seed facilities; match scores illustrative |
 | GET | `/api/brief/status` | `{llm_configured, docs}` — docs is the retrieval corpus size |
-| POST | `/api/brief/ask` | Body `{question, use_llm?, use_tools?}`. Returns `{answer, citation_ids, refused, mode, chunks}`. `mode` is `extractive`, `openai+grounded`, or `tools+grounded`. Missing key → extractive. |
+| POST | `/api/brief/ask` | Body `{question, use_llm?, use_tools?}`. Returns `{answer, citation_ids, refused, mode, chunks}`. `mode` is `extractive`, `openai+grounded`, `tools+grounded`, or `local-seed` in the browser fallback. Missing key → extractive. |
 
 No IATI, Sentinel, GCF, or other live third-party APIs. OpenAI is optional and unused unless `OPENAI_API_KEY` is set.
 

@@ -3,14 +3,44 @@ import { FUND_OPPS } from '../../data.js';
 import { useApi } from '../../api';
 
 const TOOLS = [
-  { icon: '🧮', label: 'Capital stack calculator', bg: 'var(--green-light)',  col: 'var(--green-dark)' },
-  { icon: '📝', label: 'Application templates',    bg: 'var(--blue-light)',   col: '#1D4ED8' },
-  { icon: '🛡', label: 'De-risking tools',         bg: 'var(--amber-light)',  col: '#8A5700' },
-  { icon: '🤝', label: 'Advisor network',          bg: 'var(--surface2)',     col: 'var(--ink3)' },
+  {
+    icon: '🧮',
+    label: 'Capital stack calculator',
+    bg: 'var(--green-light)',
+    col: 'var(--green-dark)',
+    question: 'How is the seed capital stack split across grants, concessional loans, market loans, and guarantees?',
+  },
+  {
+    icon: '📝',
+    label: 'Application templates',
+    bg: 'var(--blue-light)',
+    col: '#1D4ED8',
+    question: 'What seed reporting formats and application templates does this portfolio map to?',
+  },
+  {
+    icon: '🛡',
+    label: 'De-risking tools',
+    bg: 'var(--amber-light)',
+    col: '#8A5700',
+    question: 'What de-risking issues appear in the seed risk flags?',
+  },
+  {
+    icon: '🤝',
+    label: 'Advisor network',
+    bg: 'var(--surface2)',
+    col: 'var(--ink3)',
+    question: 'Which seed donors and facilities could advise a blended-finance application?',
+  },
 ];
 
-export default function FundingAccess() {
+export default function FundingAccess({ openBot, showToast, queueAction, queuedActions = {} }) {
   const { data: opps } = useApi('/api/access/opportunities', FUND_OPPS);
+
+  function onApply(f) {
+    queueAction(f.name, 'apply');
+    showToast('Application queued in this session — not submitted to GCF/AfDB.');
+    openBot(`Draft a seed application note for ${f.name}`);
+  }
 
   return (
     <div>
@@ -41,20 +71,36 @@ export default function FundingAccess() {
         <div className="card">
           <div className="card-hd">
             <h3>Matched funding opportunities</h3>
-            <span className="card-action">View all {opps.length}</span>
+            <button
+              type="button"
+              className="card-action"
+              onClick={() => openBot('Summarise matched funding opportunities in the seed')}
+            >
+              View all {opps.length}
+            </button>
           </div>
-          {opps.map((f, i) => (
-            <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '11px 0', borderBottom: i < opps.length - 1 ? '1px solid var(--border)' : 'none' }}>
-              <div style={{ flex: 1 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 3 }}>
-                  <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--ink)' }}>{f.name}</span>
-                  <span className={`badge ${f.badge}`}>{f.match}% match</span>
+          {opps.map((f, i) => {
+            const queued = queuedActions[f.name] === 'queued';
+            return (
+              <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '11px 0', borderBottom: i < opps.length - 1 ? '1px solid var(--border)' : 'none' }}>
+                <div style={{ flex: 1 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 3 }}>
+                    <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--ink)' }}>{f.name}</span>
+                    <span className={`badge ${f.badge}`}>{f.match}% match</span>
+                  </div>
+                  <div style={{ fontSize: 11, color: 'var(--ink3)' }}>{f.amt} · Deadline {f.deadline}</div>
                 </div>
-                <div style={{ fontSize: 11, color: 'var(--ink3)' }}>{f.amt} · Deadline {f.deadline}</div>
+                <button
+                  type="button"
+                  className={`action-cta${queued ? ' queued' : ''}`}
+                  disabled={queued}
+                  onClick={() => onApply(f)}
+                >
+                  {queued ? 'Queued ✓' : 'Apply →'}
+                </button>
               </div>
-              <button className="action-cta">Apply →</button>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="card">
@@ -67,10 +113,16 @@ export default function FundingAccess() {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             {TOOLS.map(t => (
-              <div key={t.label} style={{ background: t.bg, borderRadius: 8, padding: 12, textAlign: 'center', cursor: 'pointer' }}>
+              <button
+                type="button"
+                key={t.label}
+                className="tool-tile"
+                style={{ background: t.bg, color: t.col }}
+                onClick={() => openBot(t.question)}
+              >
                 <div style={{ fontSize: 18, marginBottom: 4 }}>{t.icon}</div>
                 <div style={{ fontSize: 11, fontWeight: 500, color: t.col }}>{t.label}</div>
-              </div>
+              </button>
             ))}
           </div>
         </div>

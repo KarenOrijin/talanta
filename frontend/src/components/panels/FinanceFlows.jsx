@@ -1,6 +1,7 @@
 import React from 'react';
 import { DONORS, SECTORS, DISB_EVENTS } from '../../data.js';
 import { useApi } from '../../api';
+import { downloadCsv } from '../../csv.js';
 
 const INSTRUMENTS = [
   { label: 'Grants',            val: '$2.02B — 42%', pct: 42, c: 'var(--green)' },
@@ -9,11 +10,16 @@ const INSTRUMENTS = [
   { label: 'Guarantees',         val: '$578M — 12%',  pct: 12, c: 'var(--green-mid)' },
 ];
 
-export default function FinanceFlows() {
+export default function FinanceFlows({ openBot, showToast }) {
   const { data: donors } = useApi('/api/flows/donors', DONORS);
   const { data: sectors } = useApi('/api/overview/sectors', SECTORS);
   const { data: events } = useApi('/api/flows/disbursements', DISB_EVENTS);
   const maxDonor = Math.max(1, ...donors.map(d => d.v));
+
+  function exportDisbursements() {
+    downloadCsv('talanta-disbursements.csv', events);
+    showToast('Downloaded seed CSV — not a live IATI file.');
+  }
 
   return (
     <div>
@@ -54,7 +60,12 @@ export default function FinanceFlows() {
           </div>
           <div className="card-scroll">
             {donors.map(d => (
-              <div key={d.abbr} className="flow-row">
+              <button
+                type="button"
+                key={d.abbr}
+                className="flow-row click-row"
+                onClick={() => openBot(`What is ${d.n} (${d.abbr}) in this seed portfolio?`)}
+              >
                 <div className="flow-dot" style={{ background: d.c }}></div>
                 <div style={{ flex: 1 }}>
                   <div className="flow-name">{d.n}</div>
@@ -65,7 +76,7 @@ export default function FinanceFlows() {
                   </div>
                 </div>
                 <div className="flow-amt">${d.v}M</div>
-              </div>
+              </button>
             ))}
           </div>
         </div>
@@ -100,7 +111,7 @@ export default function FinanceFlows() {
       <div className="card g-full">
         <div className="card-hd">
           <h3>Disbursement timeline</h3>
-          <span className="card-action">Export CSV</span>
+          <button type="button" className="card-action" onClick={exportDisbursements}>Export CSV</button>
         </div>
         <table className="data-table">
           <thead>
@@ -114,7 +125,11 @@ export default function FinanceFlows() {
           </thead>
           <tbody>
             {events.map((e, i) => (
-              <tr key={i}>
+              <tr
+                key={i}
+                className="click-row"
+                onClick={() => openBot(`Tell me about project ${e.id} ${e.proj}`)}
+              >
                 <td style={{ color: 'var(--ink4)' }}>{e.date}</td>
                 <td>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
