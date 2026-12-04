@@ -12,6 +12,7 @@ import ImpactTracker from './components/panels/ImpactTracker';
 import Reporting from './components/panels/Reporting';
 import Compliance from './components/panels/Compliance';
 import FundingAccess from './components/panels/FundingAccess';
+import Brief from './components/panels/Brief';
 
 export default function App() {
   const [activePanel, setActivePanel] = useState('overview');
@@ -33,6 +34,7 @@ export default function App() {
           {activePanel === 'overview'     && <Overview alertVisible={alertVisible} onDismissAlert={() => setAlertVisible(false)} />}
           {activePanel === 'flows'        && <FinanceFlows />}
           {activePanel === 'projects'     && <Projects />}
+          {activePanel === 'brief'        && <Brief />}
           {activePanel === 'verification' && <Verification />}
           {activePanel === 'risk'         && <RiskMonitor />}
           {activePanel === 'impact'       && <ImpactTracker />}

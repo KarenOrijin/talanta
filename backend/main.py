@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from routers import overview, projects, flows, verification, risk, impact, compliance, access
+from routers import overview, projects, flows, verification, risk, impact, compliance, access, brief
 
 app = FastAPI(title="Talanta API", version="1.0.0")
 
@@ -21,6 +21,7 @@ app.include_router(risk.router)
 app.include_router(impact.router)
 app.include_router(compliance.router)
 app.include_router(access.router)
+app.include_router(brief.router)
 
 @app.get("/")
 def root():
@@ -28,4 +29,11 @@ def root():
 
 @app.get("/health")
 def health():
-    return {"status": "healthy"}
+    from brief.corpus import build_docs
+    from brief.llm import llm_configured
+
+    return {
+        "status": "healthy",
+        "brief_docs": len(build_docs()),
+        "llm_configured": llm_configured(),
+    }

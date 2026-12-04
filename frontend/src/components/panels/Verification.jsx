@@ -56,12 +56,12 @@ export default function Verification() {
         </div>
 
         <div className="card">
-          <div className="card-hd"><h3>Product direction (not built yet)</h3></div>
+          <div className="card-hd"><h3>What is actually wired</h3></div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {[
               { icon: '🛰', title: 'Satellite monitoring', body: 'Intended direction: imagery checks against project polygons. This repo does not call Sentinel, Landsat, or any imagery API.' },
-              { icon: '🤖', title: 'Model-assisted review', body: 'Intended direction: model-assisted claim review. There is no OpenAI, Anthropic, LangChain, or local model call here.' },
-              { icon: '📁', title: 'Seed records, not a database', body: 'These rows are Python lists in backend/data/seed_data.py (mirrored in frontend/src/data.js). That is not a SQL database.' },
+              { icon: '🤖', title: 'Brief is live', body: 'Grounded Q&A over the 10 seed projects (retrieval + extractive answers always). Optional OpenAI when OPENAI_API_KEY is set; citations must be in retrieved chunks. Refused if the claim is not in the corpus. No LangChain.' },
+              { icon: '📁', title: 'Seed records, not a warehouse', body: 'These rows are Python lists in backend/data/seed_data.py (mirrored in frontend/src/data.js). That is not a SQL warehouse. SQLite is only the optional Brief Q&A log.' },
             ].map(m => (
               <div key={m.title} style={{ background: 'var(--surface)', borderRadius: 10, padding: '12px 14px' }}>
                 <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--ink)', marginBottom: 4 }}>{m.icon} {m.title}</div>

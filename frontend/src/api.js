@@ -49,3 +49,39 @@ export function useApiHealth() {
   const { fromApi } = useApi('/health', { status: 'offline' });
   return fromApi;
 }
+
+/** POST JSON with a longer timeout — Brief LLM calls can be slow. */
+export async function postJson(path, body) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const res = await fetch(`${BASE}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: ctrl.signal,
+    });
+    const type = res.headers.get('content-type') || '';
+    if (!res.ok || !type.includes('application/json')) {
+      throw new Error(`Not JSON (${res.status})`);
+    }
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Ask Brief via FastAPI, then fall back to local seed retrieval if the API is down. */
+export async function askBrief(question, opts = {}) {
+  try {
+    return await postJson('/api/brief/ask', {
+      question,
+      use_llm: opts.use_llm ?? true,
+      use_tools: opts.use_tools ?? false,
+    });
+  } catch {
+    const { askLocal } = await import('./briefLocal.js');
+    const local = askLocal(question);
+    return { ...local, mode: 'local-seed' };
+  }
+}

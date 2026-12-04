@@ -8,3 +8,5 @@ venv/
 .venv/
 *.egg-info/
 .DS_Store
+brief_log.db
+backend/brief_log.db
