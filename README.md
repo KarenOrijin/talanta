@@ -40,7 +40,7 @@ backend/      FastAPI app
   tests/      17 API tests — every endpoint
 ```
 
-Other folders in this repo (`pefa-cathedral/`, `outreach/`, `coach-leads/`) are separate side projects. They are not part of the Talanta product.
+Other folders in this repo (`shamba-brief/`, `pefa-cathedral/`, `outreach/`, `coach-leads/`) are separate side projects. They are not part of the Talanta product. `shamba-brief/` is a grounded field-note extractor (SQLite + evals, optional OpenAI).
 
 ## Local development
 

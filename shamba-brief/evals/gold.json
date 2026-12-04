@@ -1,0 +1,62 @@
+[
+  {
+    "id": "full",
+    "text": "Visited Jane Wanjiku at plot P-14. Crop: coffee. GPS -0.4218, 36.9472.",
+    "expect": {
+      "farmer_name": "Jane Wanjiku",
+      "crop": "coffee",
+      "plot_id": "P-14",
+      "gps": "-0.4218, 36.9472"
+    }
+  },
+  {
+    "id": "no_gps",
+    "text": "Farmer: Samuel Kipchoge. Growing coffee on plot KIM-3. No coordinates taken today.",
+    "expect": {
+      "farmer_name": "Samuel Kipchoge",
+      "crop": "coffee",
+      "plot_id": "KIM-3",
+      "gps": null
+    }
+  },
+  {
+    "id": "weather_only",
+    "text": "Heavy rain this morning. Access road muddy. Will return next week.",
+    "expect": {
+      "farmer_name": null,
+      "crop": null,
+      "plot_id": null,
+      "gps": null
+    }
+  },
+  {
+    "id": "farmer_offsite",
+    "text": "Plot B-22 has coffee trees. Farmer was not on site. GPS 0.5201, 35.2710.",
+    "expect": {
+      "farmer_name": null,
+      "crop": "coffee",
+      "plot_id": "B-22",
+      "gps": "0.5201, 35.2710"
+    }
+  },
+  {
+    "id": "coffee_colored_not_crop",
+    "text": "The soil is coffee-colored clay. Farmer not named. Plot unmarked.",
+    "expect": {
+      "farmer_name": null,
+      "crop": null,
+      "plot_id": null,
+      "gps": null
+    }
+  },
+  {
+    "id": "eudr_style",
+    "text": "EUDR visit. Farmer Mary Chebet, crop coffee, plot NANDI-09. Location -0.1882, 35.0994.",
+    "expect": {
+      "farmer_name": "Mary Chebet",
+      "crop": "coffee",
+      "plot_id": "NANDI-09",
+      "gps": "-0.1882, 35.0994"
+    }
+  }
+]
