@@ -15,7 +15,7 @@ export default function Verification() {
     <div>
       <div className="page-header">
         <h1>Verification & MRV</h1>
-        <p>Seed claim-review records — no LLM, no satellite feed, and no on-chain audit trail in this repo</p>
+        <p>Seed claim-review records. Grounded Q&A lives in the Brief panel. No satellite feed and no on-chain audit trail.</p>
       </div>
 
       <div className="kpi-row">
